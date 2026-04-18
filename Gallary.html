@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> Rani-Image Gallery</title>
+<style>
+:root { --bg:#0f172a; --card:#1e293b; --text:#f1f5f9; --accent:#38bdf8; }
+body { margin:0; font-family:Segoe UI; background:var(--bg); color:var(--text); transition:0.5s; background-size:cover; background-position:center; }
+header { display:flex; justify-content:space-between; padding:15px 20px; }
+h1 { margin:0; }
+.mode-btn { background:var(--accent); border:none; padding:8px 14px; color:white; border-radius:20px; cursor:pointer; }
+.controls { text-align:center; margin:10px; }
+.search-box { position:relative; display:inline-block; width:60%; }
+.search-box span { position:absolute; left:10px; top:50%; transform:translateY(-50%); }
+input { padding:10px 35px; width:100%; border-radius:20px; border:none; }
+button { margin:5px; padding:8px 12px; border:none; border-radius:20px; cursor:pointer; background:var(--accent); color:white; }
+button:hover { opacity:0.8; }
+.gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:15px; padding:20px; }
+.card { background:var(--card); border-radius:15px; overflow:hidden; transition:0.3s; }
+.card:hover { transform:scale(1.05); }
+.card img { width:100%; height:180px; object-fit:cover; }
+.caption { padding:8px; text-align:center; }
+.lightbox { display:none; position:fixed; width:100%; height:100%; background:rgba(0,0,0,0.9); justify-content:center; align-items:center; }
+.lightbox img { max-width:80%; }
+.nav { position:absolute; top:50%; transform:translateY(-50%); color:white; font-size:30px; cursor:pointer; }
+.prev { left:20px;} .next{ right:20px;}
+</style>
+</head>
+<body>
+<header>
+<h1>🌟 Rani-Image Gallery</h1>
+<button class="mode-btn" onclick="changeBackground()">Change Background</button>
+</header>
+
+<div class="controls">
+  <div class="search-box">
+    <span>🔍</span>
+    <input type="text" id="search" placeholder="Search category or image..." onkeyup="searchImages()">
+  </div>
+  <br>
+  <button onclick="setCategory('all')">All</button>
+  <button onclick="setCategory('nature')">Nature</button>
+  <button onclick="setCategory('city')">City</button>
+  <button onclick="setCategory('tech')">Tech</button>
+  <button onclick="setCategory('animals')">Animals</button>
+  <button onclick="setCategory('art')">Art</button>
+</div>
+
+<div class="gallery" id="gallery"></div>
+
+<div class="lightbox" id="lightbox">
+<span onclick="closeBox()">❌</span>
+<span class="nav prev" onclick="change(-1)">❮</span>
+<img id="boxImg">
+<span class="nav next" onclick="change(1)">❯</span>
+</div>
+
+<script>
+const categories = ['nature','city','tech','animals','art'];
+
+const data = [
+  // Nature images
+  {src:'https://picsum.photos/id/1015/600/400', cat:'nature', title:'Forest'},
+  {src:'https://picsum.photos/id/1016/600/400', cat:'nature', title:'Mountain'},
+  {src:'https://picsum.photos/id/1020/600/400', cat:'nature', title:'River'},
+  // City images
+  {src:'https://picsum.photos/id/1031/600/400', cat:'city', title:'Vijayawada'},
+  {src:'https://picsum.photos/id/1032/600/400', cat:'city', title:'Mangalagiri'},
+  {src:'https://picsum.photos/id/1033/600/400', cat:'city', title:'Hyderabad'},
+  // Tech images
+  {src:'https://picsum.photos/id/180/600/400', cat:'tech', title:'Laptop'},
+  {src:'https://picsum.photos/id/181/600/400', cat:'tech', title:'Coding'},
+  {src:'https://picsum.photos/id/182/600/400', cat:'tech', title:'AI Robot'},
+  // Animals images
+  {src:'https://picsum.photos/id/237/600/400', cat:'animals', title:'Dog'},
+  {src:'https://picsum.photos/id/219/600/400', cat:'animals', title:'Elephant'},
+  {src:'https://picsum.photos/id/433/600/400', cat:'animals', title:'Giraffe'},
+  {src:'https://picsum.photos/id/593/600/400', cat:'animals', title:'Bear'},
+  // Art images
+  {src:'https://picsum.photos/id/1025/600/400', cat:'art', title:'Painting'},
+  {src:'https://picsum.photos/id/1026/600/400', cat:'art', title:'Sketch'},
+  {src:'https://picsum.photos/id/1027/600/400', cat:'art', title:'Graffiti'}
+];
+
+let filtered = [...data];
+let current = 0;
+
+function display(arr){
+  let g = document.getElementById('gallery');
+  g.innerHTML = '';
+  arr.forEach((img,i)=>{
+    g.innerHTML += `<div class="card" onclick="openBox(${i})"><img src="${img.src}"><div class="caption">${img.title}</div></div>`;
+  });
+  filtered = arr;
+}
+
+display(data);
+
+function setCategory(cat){
+  document.getElementById('search').value = cat;
+  searchImages();
+}
+
+function searchImages(){
+  let val = document.getElementById('search').value.toLowerCase().trim();
+  if(val === ''){ display(data); return; }
+  if(categories.includes(val)){ display(data.filter(i=>i.cat===val)); }
+  else{ display(data.filter(i=>i.title.toLowerCase().includes(val))); }
+}
+
+function openBox(i){ current=i; document.getElementById('lightbox').style.display='flex'; document.getElementById('boxImg').src=filtered[i].src; }
+function closeBox(){ document.getElementById('lightbox').style.display='none'; }
+function change(step){ current=(current+step+filtered.length)%filtered.length; document.getElementById('boxImg').src=filtered[current].src; }
+
+// Background changer
+const bgImages=['https://picsum.photos/id/1003/1200/800','https://picsum.photos/id/1018/1200/800','https://picsum.photos/id/1025/1200/800','https://picsum.photos/id/1039/1200/800'];
+let bgIndex=0;
+function changeBackground(){ bgIndex=(bgIndex+1)%bgImages.length; document.body.style.backgroundImage=`url(${bgImages[bgIndex]})`; }
+setInterval(changeBackground,5000);
+</script>
+</body>
+</html>
